@@ -57,9 +57,10 @@ const getElements = (selector) => {
  * Loads fonts for the specified elements using data attributes
  *
  * @param {string|Element|NodeList} selector - CSS selector string, DOM element, or NodeList
+ * @param {Object} defaults - Default FontFace descriptors
  * @returns {void}
  */
-const loadFont = (selector) => {
+const loadFont = (selector, defaults) => {
 	const elements = getElements(selector)
 	elements.forEach((element) => {
 		const status = element.getAttribute('data-fontjit-status')
@@ -81,11 +82,11 @@ const loadFont = (selector) => {
 			return
 		}
 
-		let descriptors = {}
+		let descriptors = defaults
 		const descriptorsData = element.getAttribute('data-fontjit-descriptors')
 		if (descriptorsData) {
 			try {
-				descriptors = JSON.parse(descriptorsData)
+				descriptors = { ...defaults, ...JSON.parse(descriptorsData) }
 			} catch (error) {
 				console.error('FontJit: Invalid JSON', element, error)
 			}
@@ -137,12 +138,13 @@ const loadFont = (selector) => {
  * @param {string|Element|NodeList} selector - CSS selector string, DOM element, or NodeList
  * @param {Object} [options] - Options for font loading
  * @param {boolean} [options.immediate=false] - Load fonts immediately instead of lazily
+ * @param {Object} [options.descriptors] - Default FontFace descriptors
  * @param {string} [options.rootMargin] - IntersectionObserver rootMargin (lazy mode only)
  * @param {number} [options.threshold] - IntersectionObserver threshold (lazy mode only)
  * @returns {Promise<void[]>} Promise that resolves when all fonts have loaded
  */
 export const fontJit = (selector = '[data-fontjit-url]', options = {}) => {
-	const { immediate = false, ...observerOptions } = options
+	const { immediate = false, descriptors = {}, ...observerOptions } = options
 	const elements = getElements(selector)
 	const promises = []
 
@@ -167,7 +169,7 @@ export const fontJit = (selector = '[data-fontjit-url]', options = {}) => {
 
 	// Immediate loading
 	if (immediate) {
-		loadFont(elements)
+		loadFont(elements, descriptors)
 		return Promise.all(promises)
 	}
 
@@ -175,7 +177,7 @@ export const fontJit = (selector = '[data-fontjit-url]', options = {}) => {
 	const observer = new IntersectionObserver((entries) => {
 		entries.forEach((entry) => {
 			if (entry.isIntersecting) {
-				loadFont(entry.target)
+				loadFont(entry.target, descriptors)
 				observer.unobserve(entry.target)
 			}
 		})
