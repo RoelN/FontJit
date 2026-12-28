@@ -125,6 +125,14 @@ The promise works with both immediate and lazy loading modes. For lazy loading, 
 
 ## Font Descriptors
 
+Set defaults for all fonts in a call with `descriptors`:
+
+```js
+fontJit('.heading', { descriptors: { display: 'swap', weight: '700' } })
+```
+
+Values in `data-fontjit-descriptors` override individual defaults. For example, setting only `weight` on an element keeps `display: 'swap'`.
+
 You can pass optional [FontFace descriptors](https://developer.mozilla.org/en-US/docs/Web/API/FontFace/FontFace#descriptors) using the `data-fontjit-descriptors` attribute with a JSON string:
 
 ```html
